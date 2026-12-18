@@ -57,6 +57,12 @@
       <symbol id="i-snap" viewBox="0 0 24 24"><path fill="currentColor" d="M12.1 2c2.6 0 4.8 1.6 5.4 4.1.2.9.1 2 .1 3l-.1.6c.3.2.8.3 1.3.1.6-.2 1.2.3.9.9-.3.6-1.6.9-2 1.1-.3.2-.3.5-.2.8.9 2 2.4 3.3 4.2 3.8.4.1.5.5.3.8-.6.8-2.1.9-2.5 1.2-.3.3-.1 1.2-.6 1.4-.6.2-1.5-.3-2.6-.1-1.5.3-2.2 2-4.2 2s-2.7-1.7-4.2-2c-1.1-.2-2 .3-2.6.1-.5-.2-.3-1.1-.6-1.4-.4-.3-1.9-.4-2.5-1.2-.2-.3-.1-.7.3-.8 1.8-.5 3.3-1.8 4.2-3.8.1-.3.1-.6-.2-.8-.4-.2-1.7-.5-2-1.1-.3-.6.3-1.1.9-.9.5.2 1 .1 1.3-.1l-.1-.6c0-1-.1-2.1.1-3C7.3 3.6 9.5 2 12.1 2z"/></symbol>
       <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></symbol>
       <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-home" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+      <symbol id="i-bowl" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-1.5 1-2 1-3.5M12 7c0-1.5 1-2 1-3.5M16 7c0-1.5 1-2 1-3.5M9 20h6"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></symbol>
+      <symbol id="i-map" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+      <symbol id="i-bag" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 8h14l-1 12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zM9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+      <symbol id="i-app" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10.5 18h3"/></symbol>
     </defs>
   </svg>
 
@@ -70,22 +76,14 @@
 
   <a class="skip" href="#main">Aller au contenu</a>
 
+  <!-- En-tête : logo + statut ouvert/fermé -->
   <header class="topbar" id="topbar">
-    <div class="topbar__row">
-      <a href="#accueil" class="brand" aria-label="Crousty Night 50, accueil">
-        <span class="brand__c">Crousty</span><span class="brand__n">Night 50</span>
-      </a>
-      <a href="#horaires" class="status" data-status>
-        <span class="live-dot"></span><span data-status-text>…</span>
-      </a>
-    </div>
-    <nav class="tabs" aria-label="Navigation principale">
-      <a href="#accueil" class="tab" data-tab="accueil">Accueil</a>
-      <a href="#menu" class="tab" data-tab="menu">Menu</a>
-      <a href="#horaires" class="tab" data-tab="horaires">Horaires</a>
-      <a href="#livraison" class="tab" data-tab="livraison">Livraison</a>
-      <span class="tabs__ink" aria-hidden="true"></span>
-    </nav>
+    <a href="#accueil" class="brand" aria-label="Crousty Night 50, accueil">
+      <span class="brand__c">Crousty</span><span class="brand__n">Night 50</span>
+    </a>
+    <a href="#horaires" class="status" data-status>
+      <span class="live-dot"></span><span data-status-text>…</span>
+    </a>
   </header>
 
   <main id="main">
@@ -105,7 +103,9 @@
             </span>
           </h1>
           <p class="hero__pitch" data-anim="up">Poulet ultra crousty, riz chaud, sauces qui coulent.</p>
-          <a class="btn btn--yellow btn--lg hero__cta" href="#menu" data-anim="up">Voir le menu<svg><use href="#i-arrow"/></svg></a>
+          <div class="hero__actions" data-anim="up">
+            <a class="btn btn--yellow btn--lg" href="#menu">Voir le menu<svg><use href="#i-arrow"/></svg></a>
+          </div>
         </div>
       </div>
 
@@ -130,29 +130,29 @@
 
     <!-- ================= MENU ================= -->
     <section class="view section" id="menu" data-view="menu" aria-label="Menu" hidden>
-      <h2 class="h2">Le menu</h2>
-      <p class="lead">On ne fait que du crousty, alors on le fait bien.</p>
+      <header class="view__head">
+        <h2 class="h2">Le menu</h2>
+        <p class="lead">On ne fait que du crousty, alors on le fait bien.</p>
+      </header>
 
       <article class="dish" data-anim="up">
         <div class="dish__media">
           <img src="assets/img/macro-900.webp" srcset="assets/img/macro-900.webp 900w, assets/img/macro-1400.webp 1400w" sizes="(min-width: 900px) 40vw, 100vw"
                width="1400" height="1400" loading="lazy" alt="Gros plan d'un morceau de poulet crousty sur riz, nappé de sauce blanche et barbecue">
+          <span class="dish__price">10&nbsp;€</span>
         </div>
         <div class="dish__body">
-          <div class="dish__head">
-            <h3>La Box Crousty</h3>
-            <span class="dish__price">10&nbsp;€</span>
-          </div>
+          <h3>La Box Crousty</h3>
           <ul class="dish__layers">
             <li><b class="n--y">Riz</b> chaud et moelleux</li>
-            <li><b class="n--p">Poulet crousty</b> pané, croustillant dehors, tendre dedans</li>
+            <li><b class="n--p">Poulet crousty</b> croustillant dehors, tendre dedans</li>
             <li><b class="n--b">Sauces</b> généreuses, nappées en zigzag</li>
           </ul>
-          <button class="btn btn--yellow dish__btn" type="button" data-open="order">Commander</button>
+          <button class="btn btn--yellow dish__btn" type="button" data-open="order"><svg><use href="#i-bag"/></svg>Commander</button>
         </div>
       </article>
 
-      <h3 class="h3">Bientôt sur la carte</h3>
+      <h3 class="h3" data-anim="up">Bientôt sur la carte</h3>
       <div class="soon-grid">
         <div class="soon-card" data-anim="up"><span class="badge badge--p">Bientôt</span><h4>Nouvelles box</h4><p>D'autres recettes de crousty arrivent.</p></div>
         <div class="soon-card" data-anim="up"><span class="badge badge--b">Bientôt</span><h4>Nouvelles sauces</h4><p>De quoi varier les plaisirs.</p></div>
@@ -161,15 +161,18 @@
 
     <!-- ================= HORAIRES ================= -->
     <section class="view section" id="horaires" data-view="horaires" aria-label="Horaires" hidden>
-      <h2 class="h2">On s'allume <span class="neon-y">à 19h.</span></h2>
+      <header class="view__head">
+        <h2 class="h2">On s'allume <span class="neon-y">à 19h.</span></h2>
+        <p class="lead">Tous les soirs, de 19h à 01h.</p>
+      </header>
 
-      <div class="clock" data-live>
+      <div class="clock" data-live data-anim="up">
         <span class="clock__state"><span class="live-dot"></span><span data-live-state>…</span></span>
         <span class="clock__count" data-live-count>--:--:--</span>
         <span class="clock__hint" data-live-hint></span>
       </div>
 
-      <ul class="week" data-week>
+      <ul class="week" data-week data-anim="up">
         <li data-day="1">Lun</li>
         <li data-day="2">Mar</li>
         <li data-day="3">Mer</li>
@@ -178,7 +181,6 @@
         <li data-day="6">Sam</li>
         <li data-day="0">Dim</li>
       </ul>
-      <p class="note">Tous les soirs, 19h – 01h</p>
     </section>
 
     <!-- ================= LIVRAISON ================= -->
@@ -188,22 +190,11 @@
              width="1600" height="900" loading="lazy" alt="Box crousty dans un sac de livraison sur un scooter, rue mouillée éclairée de néons la nuit">
       </div>
       <div class="section zone__body">
-        <h2 class="h2">On roule <span class="neon-b">jusqu'à toi.</span></h2>
+        <header class="view__head">
+          <h2 class="h2">On roule <span class="neon-b">jusqu'à toi.</span></h2>
+        </header>
 
-        <div class="zones">
-          <article class="zone-card zone-card--p">
-            <svg><use href="#i-pin"/></svg>
-            <h3>Cherbourg-en-Cotentin</h3>
-            <p>et alentours : Octeville, Équeurdreville, Tourlaville, La Glacerie, Querqueville…</p>
-          </article>
-          <article class="zone-card zone-card--y">
-            <svg><use href="#i-pin"/></svg>
-            <h3>Valognes</h3>
-            <p>et alentours : Yvetot-Bocage, Brix, Tamerville, Lieusaint, Saint-Joseph…</p>
-          </article>
-        </div>
-
-        <form class="checker" data-checker autocomplete="off">
+        <form class="checker" data-checker data-anim="up" autocomplete="off">
           <label for="town">Tu es livré&nbsp;? Tape ta commune</label>
           <div class="checker__row">
             <input id="town" name="town" type="text" placeholder="Ex : Tourlaville" list="towns" enterkeyhint="search">
@@ -212,43 +203,70 @@
           <datalist id="towns"></datalist>
           <p class="checker__result" data-checker-result aria-live="polite"></p>
         </form>
+
+        <div class="zones">
+          <article class="zone-card zone-card--p" data-anim="up">
+            <svg><use href="#i-pin"/></svg>
+            <h3>Cherbourg-en-Cotentin</h3>
+            <p>et alentours : Octeville, Équeurdreville, Tourlaville, La Glacerie, Querqueville…</p>
+          </article>
+          <article class="zone-card zone-card--y" data-anim="up">
+            <svg><use href="#i-pin"/></svg>
+            <h3>Valognes</h3>
+            <p>et alentours : Yvetot-Bocage, Brix, Tamerville, Lieusaint, Saint-Joseph…</p>
+          </article>
+        </div>
       </div>
     </section>
+
+    <footer class="footer">
+      <div class="sign sign--footer" aria-hidden="true">
+        <span class="sign__crousty">Crousty</span>
+        <span class="sign__night">Night<b>50</b></span>
+      </div>
+      <button class="link" type="button" data-share>Partager le site</button>
+      <p class="footer__small">© <span data-year>2026</span> Crousty Night 50 · Photos non contractuelles</p>
+    </footer>
   </main>
 
-  <footer class="footer">
-    <div class="sign sign--footer" aria-hidden="true">
-      <span class="sign__crousty">Crousty</span>
-      <span class="sign__night">Night<b>50</b></span>
-    </div>
-    <p><a href="tel:+33744633620">07 44 63 36 20</a> · Snap : croustynight50</p>
-    <button class="link" type="button" data-share>Partager le site</button>
-    <p class="footer__small">© <span data-year>2026</span> Crousty Night 50 · Photos non contractuelles</p>
-  </footer>
+  <!-- Barre de navigation en bas (style appli) -->
+  <nav class="tabbar" id="tabbar" aria-label="Navigation principale">
+    <span class="tabbar__pill" aria-hidden="true"></span>
+    <a href="#accueil" class="tabbar__item" data-tab="accueil"><svg><use href="#i-home"/></svg><span>Accueil</span></a>
+    <a href="#menu" class="tabbar__item" data-tab="menu"><svg><use href="#i-bowl"/></svg><span>Menu</span></a>
+    <button class="tabbar__fab" type="button" data-open="order" aria-label="Commander"><svg><use href="#i-bag"/></svg><span>Commander</span></button>
+    <a href="#horaires" class="tabbar__item" data-tab="horaires"><svg><use href="#i-clock"/></svg><span>Horaires</span></a>
+    <a href="#livraison" class="tabbar__item" data-tab="livraison"><svg><use href="#i-map"/></svg><span>Livraison</span></a>
+  </nav>
 
-  <!-- Boutons collants en bas -->
-  <div class="dock is-visible" id="dock">
-    <a class="dock__btn dock__btn--call" href="tel:+33744633620" data-call><svg><use href="#i-phone"/></svg><span>Appeler</span></a>
-    <button class="dock__btn dock__btn--snap" type="button" data-open="snap"><svg><use href="#i-snap"/></svg><span>Snap</span></button>
-  </div>
-
-  <!-- Fenêtre : commande en ligne en développement -->
+  <!-- Fenêtre : commander (et message de lancement) -->
   <div class="modal" id="modal-order" role="dialog" aria-modal="true" aria-labelledby="order-title" hidden>
     <div class="modal__backdrop" data-close></div>
     <div class="modal__sheet">
-      <button class="modal__x" type="button" data-close aria-label="Fermer">×</button>
-      <div class="modal__phone" aria-hidden="true">
-        <span class="modal__notch"></span><span class="modal__img"></span><span class="modal__line"></span><span class="modal__line modal__line--s"></span><span class="modal__btn"></span>
+      <span class="modal__grip" aria-hidden="true"></span>
+      <button class="modal__x" type="button" data-close aria-label="Fermer"><span aria-hidden="true">×</span></button>
+      <h2 id="order-title">Commander</h2>
+      <p class="modal__sub">La commande en ligne arrive bientôt. En attendant, c'est par appel ou par Snap.</p>
+
+      <div class="opts">
+        <a class="opt opt--call" href="tel:+33744633620" data-call>
+          <span class="opt__icon"><svg><use href="#i-phone"/></svg></span>
+          <span class="opt__txt"><b>Appeler</b><small>07 44 63 36 20</small></span>
+          <svg class="opt__go"><use href="#i-arrow"/></svg>
+        </a>
+        <button class="opt opt--snap" type="button" data-open="snap">
+          <span class="opt__icon"><svg><use href="#i-snap"/></svg></span>
+          <span class="opt__txt"><b>Snap</b><small>croustynight50</small></span>
+          <svg class="opt__go"><use href="#i-arrow"/></svg>
+        </button>
+        <div class="opt opt--soon">
+          <span class="opt__icon"><svg><use href="#i-app"/></svg></span>
+          <span class="opt__txt"><b>Commande en ligne</b><small>En développement · sortie prochaine</small>
+            <span class="progress" aria-hidden="true"><span class="progress__bar"></span></span>
+          </span>
+          <span class="badge badge--b">Bientôt</span>
+        </div>
       </div>
-      <span class="badge badge--b">En développement</span>
-      <h2 id="order-title">La commande en ligne arrive bientôt</h2>
-      <p>Notre appli de commande est en cours de développement, sortie prochaine. En attendant, commande en un appel ou un snap.</p>
-      <div class="progress" aria-hidden="true"><span class="progress__bar"></span></div>
-      <div class="modal__actions">
-        <a class="btn btn--yellow" href="tel:+33744633620" data-call><svg><use href="#i-phone"/></svg>07 44 63 36 20</a>
-        <button class="btn btn--snap" type="button" data-open="snap"><svg><use href="#i-snap"/></svg>Snap</button>
-      </div>
-      <button class="link" type="button" data-close>Découvrir le site</button>
     </div>
   </div>
 
@@ -256,17 +274,20 @@
   <div class="modal" id="modal-snap" role="dialog" aria-modal="true" aria-labelledby="snap-title" hidden>
     <div class="modal__backdrop" data-close></div>
     <div class="modal__sheet">
-      <button class="modal__x" type="button" data-close aria-label="Fermer">×</button>
+      <span class="modal__grip" aria-hidden="true"></span>
+      <button class="modal__x" type="button" data-close aria-label="Fermer"><span aria-hidden="true">×</span></button>
       <span class="modal__ghost"><svg><use href="#i-snap"/></svg></span>
       <h2 id="snap-title">Ajoute-nous sur Snap</h2>
       <p class="snap-user">croustynight50</p>
       <div class="modal__actions">
-        <a class="btn btn--snap" href="snapchat://add/croustynight50" data-snap-app><svg><use href="#i-snap"/></svg>Ouvrir Snapchat</a>
+        <a class="btn btn--snap" href="snapchat://add/croustynight50"><svg><use href="#i-snap"/></svg>Ouvrir Snapchat</a>
         <button class="btn btn--ghost" type="button" data-copy="croustynight50">Copier le pseudo</button>
       </div>
       <p class="modal__hint">Si l'appli ne s'ouvre pas : copie le pseudo, puis dans Snapchat, touche la loupe et colle-le.</p>
     </div>
   </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="main.js" defer></script>
 </body>
