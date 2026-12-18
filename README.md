@@ -18,5 +18,10 @@ Déposer le dossier tel quel sur n'importe quel hébergeur statique (Netlify, Ve
 | Snap | `index.html` (rechercher `croustynight50`) |
 | Horaires (19h → 01h) | `main.js` (`OPEN`, `CLOSE`) + liste `.week` dans `index.html` |
 | Communes livrées | `main.js` (`TOWNS`) |
-| Photo du plat | `assets/img/crousty-box.webp` (carrée, 640×640 conseillé) |
+| Photos | `assets/img/hero-*`, `macro-*`, `sauce-*`, `delivery-*` (WebP, 2 tailles chacune) |
 | Couleurs | `styles.css`, variables en haut du fichier |
+
+## Photos
+Les 4 photos actuelles sont des visuels générés par IA (Canva), spécifiques au crousty
+(poulet pané + riz + sauce) en ambiance néon. Le pied de page indique « Photos non contractuelles ».
+Idéalement, les remplacer par de vraies photos pro des box en gardant les mêmes noms et formats.
