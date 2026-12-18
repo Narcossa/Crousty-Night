@@ -11,18 +11,18 @@ const { chromium } = require('playwright');
 
 const [, , mode, a, b] = process.argv;
 const PORT = process.env.PORT || 8765;
-const OUT = path.resolve('out');
+const OUT = path.resolve(process.env.OUTDIR || 'out');
 fs.mkdirSync(OUT, { recursive: true });
 
-const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--disable-web-security'] });
+const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--disable-web-security'] });
 const page = await browser.newPage({ viewport: { width: 1200, height: 2000 } });
 page.on('console', m => { if (m.type() === 'error') console.error('[page]', m.text()); });
 page.on('pageerror', e => console.error('[pageerror]', e.message));
-await page.goto(`http://localhost:${PORT}/index.html`);
+await page.goto(`http://localhost:${PORT}/${process.env.PAGE || 'index.html'}`);
 await page.evaluate(() => window.ready);
 
 const grab = async t => {
-  const data = await page.evaluate(t => { renderAt(t); return document.getElementById('c').toDataURL('image/jpeg', 0.95); }, t);
+  const data = await page.evaluate(async t => { await renderAt(t); return document.getElementById('c').toDataURL('image/jpeg', 0.95); }, t);
   return Buffer.from(data.split(',')[1], 'base64');
 };
 
