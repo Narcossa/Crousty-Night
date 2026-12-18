@@ -17,14 +17,16 @@
       document.body.classList.remove('is-locked');
       try { sessionStorage.setItem('cn50-intro', '1'); } catch (e) {}
       initReveals();
+      welcome();
     }, 1700);
   } else {
     initReveals();
+    setTimeout(welcome, 0);
   }
 
   /* ---------- Apparitions au scroll ---------- */
   function initReveals() {
-    const items = $$('[data-anim], .app');
+    const items = $$('[data-anim]');
     const groups = new Map();
     items.forEach((el) => {
       const p = el.parentElement;
@@ -59,65 +61,121 @@
     requestAnimationFrame(tick);
   }
 
-  /* ---------- Barre du haut + parallaxe ---------- */
-  const topbar = $('#topbar');
-  const nav = $('#nav');
+  /* ---------- Parallaxe ---------- */
   const parallax = $$('[data-parallax]');
-  let lastY = window.scrollY, ticking = false;
-
+  let ticking = false;
   function onScroll() {
-    const y = window.scrollY;
     const vh = window.innerHeight;
-    topbar.classList.toggle('is-solid', y > 20);
-    if (!nav.classList.contains('is-open')) {
-      if (y > vh * 0.6 && y > lastY + 4) topbar.classList.add('is-hidden');
-      else if (y < lastY - 4 || y < vh * 0.6) topbar.classList.remove('is-hidden');
-    }
     if (!reduced) {
       parallax.forEach((el) => {
         const r = el.parentElement.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > vh) return;
+        if (!r.height || r.bottom < 0 || r.top > vh) return;
         const offset = (r.top + r.height / 2 - vh / 2) * -+el.dataset.parallax;
         el.style.transform = `translate3d(0, ${offset.toFixed(1)}px, 0)`;
       });
     }
-    lastY = y;
     ticking = false;
   }
   window.addEventListener('scroll', () => {
     if (!ticking) { requestAnimationFrame(onScroll); ticking = true; }
   }, { passive: true });
   window.addEventListener('resize', onScroll, { passive: true });
-  onScroll();
 
-  /* ---------- Dock : visible sauf quand les boutons du hero sont à l'écran ---------- */
-  const dock = $('#dock');
-  const heroCta = $('.hero__cta');
-  if ('IntersectionObserver' in window && heroCta) {
-    const dockWatch = new IntersectionObserver(([e]) => dock.classList.toggle('is-visible', !e.isIntersecting), { threshold: 0.2 });
-    dockWatch.observe(heroCta);
-  } else {
-    dock.classList.add('is-visible');
+  /* ---------- Onglets : Accueil / Menu / Horaires / Livraison ---------- */
+  const VIEWS = ['accueil', 'menu', 'horaires', 'livraison'];
+  const views = $$('[data-view]');
+  const tabs = $$('[data-tab]');
+  const ink = $('.tabs__ink');
+  const INK = { accueil: '#ff2fa8', menu: '#ffe23d', horaires: '#2ec8ff', livraison: '#ff2fa8' };
+
+  function show(name, animate) {
+    if (!VIEWS.includes(name)) name = 'accueil';
+    views.forEach((v) => {
+      const on = v.dataset.view === name;
+      v.hidden = !on;
+      v.classList.remove('is-entering');
+      if (on && animate && !reduced) { void v.offsetWidth; v.classList.add('is-entering'); }
+    });
+    tabs.forEach((t, i) => {
+      if (t.dataset.tab === name) {
+        t.setAttribute('aria-current', 'page');
+        ink.style.transform = `translateX(${i * 100}%)`;
+        ink.style.background = INK[name];
+        ink.style.boxShadow = `0 0 12px ${INK[name]}`;
+      } else {
+        t.removeAttribute('aria-current');
+      }
+    });
+    window.scrollTo(0, 0);
+    // Les apparitions déjà vues restent visibles ; on montre celles du nouvel onglet
+    $$('[data-anim]', document.querySelector(`[data-view="${name}"]`)).forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight) el.classList.add('is-in');
+    });
+    onScroll();
+  }
+  // Les liens #accueil, #menu… changent d'onglet sans recharger la page
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const name = a.getAttribute('href').slice(1);
+    if (!VIEWS.includes(name)) return;
+    e.preventDefault();
+    if (location.hash !== '#' + name) history.replaceState(null, '', '#' + name);
+    show(name, true);
+  });
+  window.addEventListener('hashchange', () => show(location.hash.slice(1), true));
+  show(location.hash.slice(1), false);
+
+  /* ---------- Fenêtres ---------- */
+  const modals = { order: $('#modal-order'), snap: $('#modal-snap') };
+  let lastFocus = null;
+  function openModal(name) {
+    Object.values(modals).forEach((m) => { m.hidden = true; });
+    const m = modals[name];
+    lastFocus = document.activeElement;
+    m.hidden = false;
+    m.classList.remove('is-closing');
+    document.body.classList.add('is-locked');
+    const bar = $('.progress__bar', m);
+    if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
+    setTimeout(() => $('.modal__x', m).focus({ preventScroll: true }), 60);
+  }
+  function closeModal(m) {
+    if (!m || m.hidden) return;
+    m.classList.add('is-closing');
+    setTimeout(() => {
+      m.hidden = true;
+      m.classList.remove('is-closing');
+      document.body.classList.remove('is-locked');
+    }, reduced ? 0 : 280);
+    if (lastFocus && lastFocus !== document.body) lastFocus.focus({ preventScroll: true });
+  }
+  $$('[data-open]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); openModal(b.dataset.open); }));
+  $$('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal(b.closest('.modal'))));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') Object.values(modals).forEach(closeModal);
+  });
+
+  // Message d'arrivée : commande en ligne en développement (une fois par visite)
+  function welcome() {
+    let seen = false;
+    try { seen = !!sessionStorage.getItem('cn50-welcome'); sessionStorage.setItem('cn50-welcome', '1'); } catch (e) {}
+    if (!seen) setTimeout(() => openModal('order'), 500);
   }
 
-  /* ---------- Menu plein écran ---------- */
-  const burger = $('#burger');
-  function setNav(open) {
-    burger.setAttribute('aria-expanded', String(open));
-    burger.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
-    document.body.classList.toggle('is-locked', open);
-    if (open) {
-      nav.hidden = false;
-      topbar.classList.remove('is-hidden');
-      requestAnimationFrame(() => requestAnimationFrame(() => nav.classList.add('is-open')));
-    } else {
-      nav.classList.remove('is-open');
-      setTimeout(() => { if (!nav.classList.contains('is-open')) nav.hidden = true; }, 450);
+  /* ---------- Snap : ouvrir l'appli, sinon copier le pseudo ---------- */
+  const copyBtn = $('[data-copy]');
+  copyBtn.addEventListener('click', async () => {
+    const label = 'Copier le pseudo';
+    try {
+      await navigator.clipboard.writeText(copyBtn.dataset.copy);
+      copyBtn.textContent = 'Pseudo copié';
+    } catch (e) {
+      copyBtn.textContent = 'croustynight50';
     }
-  }
-  burger.addEventListener('click', () => setNav(burger.getAttribute('aria-expanded') !== 'true'));
-  $$('[data-nav]').forEach((a) => a.addEventListener('click', () => setNav(false)));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setNav(false); });
+    setTimeout(() => { copyBtn.textContent = label; }, 2200);
+  });
 
   /* ---------- Horaires : 19h → 01h, heure de Paris ---------- */
   const OPEN = 19 * 3600, CLOSE = 1 * 3600, DAY = 86400;

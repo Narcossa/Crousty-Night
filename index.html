@@ -71,167 +71,105 @@
   <a class="skip" href="#main">Aller au contenu</a>
 
   <header class="topbar" id="topbar">
-    <a href="#top" class="brand" aria-label="Crousty Night 50, retour en haut">
-      <span class="brand__c">Crousty</span><span class="brand__n">Night 50</span>
-    </a>
-    <a href="#horaires" class="status" data-status>
-      <span class="live-dot"></span><span data-status-text>…</span>
-    </a>
-    <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="nav">
-      <span></span><span></span>
-    </button>
+    <div class="topbar__row">
+      <a href="#accueil" class="brand" aria-label="Crousty Night 50, accueil">
+        <span class="brand__c">Crousty</span><span class="brand__n">Night 50</span>
+      </a>
+      <a href="#horaires" class="status" data-status>
+        <span class="live-dot"></span><span data-status-text>…</span>
+      </a>
+    </div>
+    <nav class="tabs" aria-label="Navigation principale">
+      <a href="#accueil" class="tab" data-tab="accueil">Accueil</a>
+      <a href="#menu" class="tab" data-tab="menu">Menu</a>
+      <a href="#horaires" class="tab" data-tab="horaires">Horaires</a>
+      <a href="#livraison" class="tab" data-tab="livraison">Livraison</a>
+      <span class="tabs__ink" aria-hidden="true"></span>
+    </nav>
   </header>
 
-  <nav class="nav" id="nav" aria-label="Navigation principale" hidden>
-    <ul>
-      <li><a href="#box" data-nav>La Box</a></li>
-      <li><a href="#commander" data-nav>Commander</a></li>
-      <li><a href="#horaires" data-nav>Horaires</a></li>
-      <li><a href="#zone" data-nav>Livraison</a></li>
-    </ul>
-    <div class="nav__foot">
-      <a class="btn btn--yellow" href="tel:+33744633620"><svg><use href="#i-phone"/></svg>07 44 63 36 20</a>
-      <a class="btn btn--ghost" href="https://www.snapchat.com/add/croustynight50" target="_blank" rel="noopener"><svg><use href="#i-snap"/></svg>Croustynight50</a>
-    </div>
-  </nav>
-
   <main id="main">
-    <!-- ============ HERO ============ -->
-    <section class="hero" id="top">
-      <div class="hero__media" data-parallax="0.25">
-        <img src="assets/img/hero-900.webp" srcset="assets/img/hero-900.webp 900w, assets/img/hero-1600.webp 1600w" sizes="(min-width: 900px) 55vw, 100vw"
-             width="1600" height="2000" alt="Box Crousty : poulet pané extra croustillant sur riz, sauce blanche et sauce barbecue, oignons verts et sésame" fetchpriority="high">
+    <!-- ================= ACCUEIL ================= -->
+    <section class="view" id="accueil" data-view="accueil" aria-label="Accueil">
+      <div class="hero">
+        <div class="hero__media" data-parallax="0.25">
+          <img src="assets/img/hero-900.webp" srcset="assets/img/hero-900.webp 900w, assets/img/hero-1600.webp 1600w" sizes="(min-width: 900px) 58vw, 100vw"
+               width="1600" height="2000" alt="Box Crousty : poulet pané extra croustillant sur riz, sauce blanche et sauce barbecue" fetchpriority="high">
+        </div>
+        <div class="hero__shade" aria-hidden="true"></div>
+        <div class="hero__content">
+          <h1 class="hero__title" aria-label="Crousty Night 50">
+            <span class="sign" aria-hidden="true">
+              <span class="sign__crousty">Crousty</span>
+              <span class="sign__night">Night<b>50</b></span>
+            </span>
+          </h1>
+          <p class="hero__pitch" data-anim="up">Poulet ultra crousty, riz chaud, sauces qui coulent.</p>
+          <a class="btn btn--yellow btn--lg hero__cta" href="#menu" data-anim="up">Voir le menu<svg><use href="#i-arrow"/></svg></a>
+        </div>
       </div>
-      <div class="hero__shade" aria-hidden="true"></div>
 
-      <div class="hero__content">
-        <p class="eyebrow" data-anim="up"><span class="live-dot"></span>Street food de nuit · Cotentin</p>
-        <h1 class="hero__title" aria-label="Crousty Night 50">
-          <span class="sign" aria-hidden="true">
-            <span class="sign__crousty">Crousty</span>
-            <span class="sign__night">Night<b>50</b></span>
-          </span>
-        </h1>
-        <p class="hero__pitch" data-anim="up">Poulet ultra crousty, riz chaud, sauces qui coulent. Livré chez toi tous les soirs, <strong>19h → 01h</strong>.</p>
+      <div class="ticker" aria-hidden="true">
+        <div class="ticker__track">
+          <span>Poulet crousty</span><i></i><span>Riz chaud</span><i></i><span>Sauces</span><i></i><span>Par livraison</span><i></i>
+          <span>Poulet crousty</span><i></i><span>Riz chaud</span><i></i><span>Sauces</span><i></i><span>Par livraison</span><i></i>
+        </div>
+      </div>
 
-        <div class="hero__row" data-anim="up">
-          <div class="price">
-            <span class="price__label">La box</span>
-            <span class="price__value">10<sup>€</sup></span>
+      <div class="drip">
+        <div class="drip__media" data-parallax="-0.1">
+          <img src="assets/img/sauce-900.webp" srcset="assets/img/sauce-900.webp 900w, assets/img/sauce-1600.webp 1600w" sizes="100vw"
+               width="1600" height="2000" loading="lazy" alt="Sauce blanche versée en filet sur le poulet crousty et le riz">
+        </div>
+        <div class="drip__content">
+          <p class="drip__quote" data-anim="up">Ça coule.<br><span class="neon-p">C'est voulu.</span></p>
+          <p class="drip__family" data-anim="up">Partagez un max la famille, merci pour la force. On est ensemble.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MENU ================= -->
+    <section class="view section" id="menu" data-view="menu" aria-label="Menu" hidden>
+      <h2 class="h2">Le menu</h2>
+      <p class="lead">On ne fait que du crousty, alors on le fait bien.</p>
+
+      <article class="dish" data-anim="up">
+        <div class="dish__media">
+          <img src="assets/img/macro-900.webp" srcset="assets/img/macro-900.webp 900w, assets/img/macro-1400.webp 1400w" sizes="(min-width: 900px) 40vw, 100vw"
+               width="1400" height="1400" loading="lazy" alt="Gros plan d'un morceau de poulet crousty sur riz, nappé de sauce blanche et barbecue">
+        </div>
+        <div class="dish__body">
+          <div class="dish__head">
+            <h3>La Box Crousty</h3>
+            <span class="dish__price">10&nbsp;€</span>
           </div>
-          <div class="hero__cta">
-            <a class="btn btn--yellow btn--lg" href="tel:+33744633620" data-call><svg><use href="#i-phone"/></svg>Appeler</a>
-            <a class="btn btn--snap btn--lg" href="https://www.snapchat.com/add/croustynight50" target="_blank" rel="noopener"><svg><use href="#i-snap"/></svg>Snap</a>
-          </div>
+          <ul class="dish__layers">
+            <li><b class="n--y">Riz</b> chaud et moelleux</li>
+            <li><b class="n--p">Poulet crousty</b> pané, croustillant dehors, tendre dedans</li>
+            <li><b class="n--b">Sauces</b> généreuses, nappées en zigzag</li>
+          </ul>
+          <button class="btn btn--yellow dish__btn" type="button" data-open="order">Commander</button>
         </div>
+      </article>
 
-        <p class="hero__zones" data-anim="up"><svg><use href="#i-pin"/></svg>Livraison Cherbourg · Valognes &amp; alentours</p>
+      <h3 class="h3">Bientôt sur la carte</h3>
+      <div class="soon-grid">
+        <div class="soon-card" data-anim="up"><span class="badge badge--p">Bientôt</span><h4>Nouvelles box</h4><p>D'autres recettes de crousty arrivent.</p></div>
+        <div class="soon-card" data-anim="up"><span class="badge badge--b">Bientôt</span><h4>Nouvelles sauces</h4><p>De quoi varier les plaisirs.</p></div>
       </div>
     </section>
 
-    <!-- ============ BANDEAU ============ -->
-    <div class="ticker" aria-hidden="true">
-      <div class="ticker__track">
-        <span>Poulet crousty</span><i></i><span>Riz chaud</span><i></i><span>Sauces</span><i></i><span>Livré la nuit</span><i></i><span>10 € la box</span><i></i>
-        <span>Poulet crousty</span><i></i><span>Riz chaud</span><i></i><span>Sauces</span><i></i><span>Livré la nuit</span><i></i><span>10 € la box</span><i></i>
-      </div>
-    </div>
+    <!-- ================= HORAIRES ================= -->
+    <section class="view section" id="horaires" data-view="horaires" aria-label="Horaires" hidden>
+      <h2 class="h2">On s'allume <span class="neon-y">à 19h.</span></h2>
 
-    <!-- ============ LA BOX ============ -->
-    <section class="box" id="box">
-      <div class="box__media" data-anim="reveal">
-        <img src="assets/img/macro-900.webp" srcset="assets/img/macro-900.webp 900w, assets/img/macro-1400.webp 1400w" sizes="(min-width: 900px) 45vw, 100vw"
-             width="1400" height="1400" loading="lazy" alt="Gros plan d'un morceau de poulet crousty sur riz, nappé de sauce blanche et barbecue">
-        <span class="box__tag">Frit minute</span>
-      </div>
-      <div class="box__text">
-        <p class="kicker kicker--pink" data-anim="up">La Box</p>
-        <h2 class="h2" data-anim="up">Un seul plat. <span class="neon-y">Fait à fond.</span></h2>
-        <p class="lead" data-anim="up">On ne fait que du crousty, alors on le fait bien. Trois couches, zéro compromis.</p>
-
-        <ul class="layers">
-          <li data-anim="up"><b class="n--y">Riz</b><span>Une base de riz chaud et moelleux qui boit la sauce.</span></li>
-          <li data-anim="up"><b class="n--p">Poulet crousty</b><span>Pané, frit minute. Croustillant dehors, tendre dedans.</span></li>
-          <li data-anim="up"><b class="n--b">Sauces</b><span>Généreuses, nappées en zigzag. Ça coule, c'est voulu.</span></li>
-        </ul>
-
-        <div class="box__price" data-anim="up">
-          <span>La box complète</span>
-          <strong><span data-count="10">10</span>&nbsp;€</strong>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ SAUCE (bandeau photo) ============ -->
-    <section class="drip" aria-label="Les sauces">
-      <div class="drip__media" data-parallax="-0.1">
-        <img src="assets/img/sauce-900.webp" srcset="assets/img/sauce-900.webp 900w, assets/img/sauce-1600.webp 1600w" sizes="100vw"
-             width="1600" height="2000" loading="lazy" alt="Sauce blanche versée en filet sur le poulet crousty et le riz">
-      </div>
-      <div class="drip__content">
-        <p class="drip__quote" data-anim="up">Ça coule.<br><span class="neon-p">C'est voulu.</span></p>
-        <div class="soon" data-anim="up">
-          <span class="badge badge--y">Bientôt</span>
-          <p>Nouvelles box et nouvelles sauces en préparation. Suis le Snap pour les découvrir en premier.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ COMMANDER ============ -->
-    <section class="section order" id="commander">
-      <p class="kicker kicker--yellow" data-anim="up">Commander</p>
-      <h2 class="h2" data-anim="up">Grosse faim&nbsp;? <span class="neon-b">Un appel suffit.</span></h2>
-
-      <ol class="steps" data-anim="up">
-        <li><b>1</b><span>Appelle ou envoie un snap</span></li>
-        <li><b>2</b><span>Donne ta commande et ton adresse</span></li>
-        <li><b>3</b><span>On te livre chaud</span></li>
-      </ol>
-
-      <div class="order__grid">
-        <a class="action action--call" href="tel:+33744633620" data-call data-anim="up">
-          <span class="action__icon"><svg><use href="#i-phone"/></svg></span>
-          <span class="action__txt"><small>Appelle maintenant</small>07 44 63 36 20</span>
-          <svg class="action__arrow"><use href="#i-arrow"/></svg>
-        </a>
-        <a class="action action--snap" href="https://www.snapchat.com/add/croustynight50" target="_blank" rel="noopener" data-anim="up">
-          <span class="action__icon"><svg><use href="#i-snap"/></svg></span>
-          <span class="action__txt"><small>Envoie un snap</small>Croustynight50</span>
-          <svg class="action__arrow"><use href="#i-arrow"/></svg>
-        </a>
-      </div>
-
-      <div class="app" data-anim="up">
-        <div class="app__phone" aria-hidden="true">
-          <span class="app__notch"></span>
-          <span class="app__img"></span>
-          <span class="app__line"></span>
-          <span class="app__line app__line--s"></span>
-          <span class="app__btn"></span>
-        </div>
-        <div class="app__text">
-          <span class="badge badge--b">En développement</span>
-          <h3>La commande en ligne arrive</h3>
-          <p>Bientôt, tu pourras commander et suivre ta box directement ici. En attendant, un appel ou un snap et c'est réglé.</p>
-          <div class="progress" role="progressbar" aria-label="Avancement de la commande en ligne" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70">
-            <span class="progress__bar"></span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ HORAIRES ============ -->
-    <section class="section hours" id="horaires">
-      <p class="kicker kicker--blue" data-anim="up">Horaires</p>
-      <h2 class="h2" data-anim="up">On s'allume <span class="neon-y">à 19h.</span></h2>
-
-      <div class="clock" data-live data-anim="up">
+      <div class="clock" data-live>
         <span class="clock__state"><span class="live-dot"></span><span data-live-state>…</span></span>
         <span class="clock__count" data-live-count>--:--:--</span>
         <span class="clock__hint" data-live-hint></span>
       </div>
 
-      <ul class="week" data-week data-anim="up">
+      <ul class="week" data-week>
         <li data-day="1">Lun</li>
         <li data-day="2">Mar</li>
         <li data-day="3">Mer</li>
@@ -240,33 +178,32 @@
         <li data-day="6">Sam</li>
         <li data-day="0">Dim</li>
       </ul>
-      <p class="note" data-anim="up">Tous les soirs, 19h – 01h · Livraison uniquement</p>
+      <p class="note">Tous les soirs, 19h – 01h</p>
     </section>
 
-    <!-- ============ ZONE ============ -->
-    <section class="zone" id="zone">
-      <div class="zone__media" data-anim="reveal">
+    <!-- ================= LIVRAISON ================= -->
+    <section class="view" id="livraison" data-view="livraison" aria-label="Livraison" hidden>
+      <div class="zone__media">
         <img src="assets/img/delivery-900.webp" srcset="assets/img/delivery-900.webp 900w, assets/img/delivery-1600.webp 1600w" sizes="100vw"
              width="1600" height="900" loading="lazy" alt="Box crousty dans un sac de livraison sur un scooter, rue mouillée éclairée de néons la nuit">
       </div>
       <div class="section zone__body">
-        <p class="kicker kicker--pink" data-anim="up">Livraison</p>
-        <h2 class="h2" data-anim="up">On roule <span class="neon-b">jusqu'à toi.</span></h2>
+        <h2 class="h2">On roule <span class="neon-b">jusqu'à toi.</span></h2>
 
         <div class="zones">
-          <article class="zone-card zone-card--p" data-anim="up">
+          <article class="zone-card zone-card--p">
             <svg><use href="#i-pin"/></svg>
             <h3>Cherbourg-en-Cotentin</h3>
             <p>et alentours : Octeville, Équeurdreville, Tourlaville, La Glacerie, Querqueville…</p>
           </article>
-          <article class="zone-card zone-card--y" data-anim="up">
+          <article class="zone-card zone-card--y">
             <svg><use href="#i-pin"/></svg>
             <h3>Valognes</h3>
             <p>et alentours : Yvetot-Bocage, Brix, Tamerville, Lieusaint, Saint-Joseph…</p>
           </article>
         </div>
 
-        <form class="checker" data-checker data-anim="up" autocomplete="off">
+        <form class="checker" data-checker autocomplete="off">
           <label for="town">Tu es livré&nbsp;? Tape ta commune</label>
           <div class="checker__row">
             <input id="town" name="town" type="text" placeholder="Ex : Tourlaville" list="towns" enterkeyhint="search">
@@ -277,17 +214,6 @@
         </form>
       </div>
     </section>
-
-    <!-- ============ FAMILLE ============ -->
-    <section class="section family" id="famille">
-      <p class="family__quote" data-anim="up">Partagez un max la famille, merci pour la force. <span class="neon-p">On est ensemble.</span></p>
-      <a class="snapcard" href="https://www.snapchat.com/add/croustynight50" target="_blank" rel="noopener" data-anim="up">
-        <span class="snapcard__icon"><svg><use href="#i-snap"/></svg></span>
-        <span class="snapcard__txt"><small>Ajoute-nous sur Snap</small>Croustynight50</span>
-        <svg class="snapcard__arrow"><use href="#i-arrow"/></svg>
-      </a>
-      <button class="btn btn--ghost" type="button" data-share data-anim="up">Partager le site</button>
-    </section>
   </main>
 
   <footer class="footer">
@@ -295,14 +221,51 @@
       <span class="sign__crousty">Crousty</span>
       <span class="sign__night">Night<b>50</b></span>
     </div>
-    <p>Street food de nuit · Livraison Cherbourg-en-Cotentin, Valognes &amp; alentours</p>
-    <p>Tous les soirs 19h – 01h · <a href="tel:+33744633620">07 44 63 36 20</a></p>
+    <p><a href="tel:+33744633620">07 44 63 36 20</a> · Snap : croustynight50</p>
+    <button class="link" type="button" data-share>Partager le site</button>
     <p class="footer__small">© <span data-year>2026</span> Crousty Night 50 · Photos non contractuelles</p>
   </footer>
 
-  <div class="dock" id="dock">
+  <!-- Boutons collants en bas -->
+  <div class="dock is-visible" id="dock">
     <a class="dock__btn dock__btn--call" href="tel:+33744633620" data-call><svg><use href="#i-phone"/></svg><span>Appeler</span></a>
-    <a class="dock__btn dock__btn--snap" href="https://www.snapchat.com/add/croustynight50" target="_blank" rel="noopener"><svg><use href="#i-snap"/></svg><span>Snap</span></a>
+    <button class="dock__btn dock__btn--snap" type="button" data-open="snap"><svg><use href="#i-snap"/></svg><span>Snap</span></button>
+  </div>
+
+  <!-- Fenêtre : commande en ligne en développement -->
+  <div class="modal" id="modal-order" role="dialog" aria-modal="true" aria-labelledby="order-title" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__sheet">
+      <button class="modal__x" type="button" data-close aria-label="Fermer">×</button>
+      <div class="modal__phone" aria-hidden="true">
+        <span class="modal__notch"></span><span class="modal__img"></span><span class="modal__line"></span><span class="modal__line modal__line--s"></span><span class="modal__btn"></span>
+      </div>
+      <span class="badge badge--b">En développement</span>
+      <h2 id="order-title">La commande en ligne arrive bientôt</h2>
+      <p>Notre appli de commande est en cours de développement, sortie prochaine. En attendant, commande en un appel ou un snap.</p>
+      <div class="progress" aria-hidden="true"><span class="progress__bar"></span></div>
+      <div class="modal__actions">
+        <a class="btn btn--yellow" href="tel:+33744633620" data-call><svg><use href="#i-phone"/></svg>07 44 63 36 20</a>
+        <button class="btn btn--snap" type="button" data-open="snap"><svg><use href="#i-snap"/></svg>Snap</button>
+      </div>
+      <button class="link" type="button" data-close>Découvrir le site</button>
+    </div>
+  </div>
+
+  <!-- Fenêtre : nous ajouter sur Snap -->
+  <div class="modal" id="modal-snap" role="dialog" aria-modal="true" aria-labelledby="snap-title" hidden>
+    <div class="modal__backdrop" data-close></div>
+    <div class="modal__sheet">
+      <button class="modal__x" type="button" data-close aria-label="Fermer">×</button>
+      <span class="modal__ghost"><svg><use href="#i-snap"/></svg></span>
+      <h2 id="snap-title">Ajoute-nous sur Snap</h2>
+      <p class="snap-user">croustynight50</p>
+      <div class="modal__actions">
+        <a class="btn btn--snap" href="snapchat://add/croustynight50" data-snap-app><svg><use href="#i-snap"/></svg>Ouvrir Snapchat</a>
+        <button class="btn btn--ghost" type="button" data-copy="croustynight50">Copier le pseudo</button>
+      </div>
+      <p class="modal__hint">Si l'appli ne s'ouvre pas : copie le pseudo, puis dans Snapchat, touche la loupe et colle-le.</p>
+    </div>
   </div>
 
   <script src="main.js" defer></script>
