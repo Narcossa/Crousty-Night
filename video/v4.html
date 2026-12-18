@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Crousty Night — Pub v4 (15 s, 9:16, trap 140 BPM, vrais clips)</title>
+<style>
+@font-face{font-family:Anton;src:url(assets/fonts/Anton.woff2)}
+@font-face{font-family:Mont;font-weight:900;src:url(assets/fonts/Montserrat900.woff2)}
+@font-face{font-family:Mont;font-weight:700;src:url(assets/fonts/Montserrat700.woff2)}
+@font-face{font-family:Neon;src:url(assets/fonts/Neon.woff2)}
+html,body{margin:0;background:#000;height:100%}
+body{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;font:14px system-ui;color:#aaa}
+#c{height:88vh;width:auto}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<div><button id="play">▶ Lecture (aperçu)</button> <input id="scrub" type="range" min="0" max="15" step="0.01" value="0" style="width:360px"> <span id="tt">0.00</span></div>
+<script type="module">
+/* =====================================================================
+   CROUSTY NIGHT — pub v4. 15 s, 1080x1920, 60 i/s, trap 140 BPM (half-time).
+   Vrais clips vidéo (générés) + montage dynamique : speed ramps, zoom
+   punch sur les kicks, filés, flashs, typo cinétique lisible.
+   Tout est fonction du temps t : renderAt(t).
+   ===================================================================== */
+const W = 1080, H = 1920, FPS = 60, DUR = 15;
+const C = { pink:'#FF2D95', yellow:'#FFD400', white:'#FFFFFF' };
+const BPM = 140, BEAT = 60 / BPM, BAR = BEAT * 4;
+const Bt = (bar, beat = 0) => bar * BAR + beat * BEAT;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const E = { out: u => 1 - Math.pow(1 - u, 3), in: u => u*u*u, inOut: u => u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3) / 2,
+  expoOut: u => u >= 1 ? 1 : 1 - Math.pow(2, -10*u), sine: u => -(Math.cos(Math.PI*u) - 1) / 2,
+  back: u => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3*Math.pow(u-1,3) + c1*Math.pow(u-1,2); } };
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const mk = (w = W, h = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(src); i.src = src; });
+
+/* =====================================================================
+   MONTAGE — mesure 1,714 s. Le DROP tombe à 3,43 s (mesure 2).
+   clip : nom du dossier out/seq4/<clip>. ramp(lt) -> secondes dans le clip.
+   ===================================================================== */
+const SHOTS = [
+  { id:'hook',    a:0,          b:Bt(2),      clip:'rue_nuit', ramp: lt => .3 + lt * .8 },
+  { id:'sauce',   a:Bt(2),      b:Bt(3, 1),   clip:'sauce',    ramp: lt => .3 + speedRamp(lt, .4, 2.0, .7) },
+  { id:'crunch',  a:Bt(3, 1),   b:Bt(4),      clip:'crunch',   ramp: lt => 1.8 + lt * 1.4 },
+  { id:'canette', a:Bt(4),      b:Bt(5, 1),   clip:'canette',  ramp: lt => 1.7 + lt },
+  { id:'scooter', a:Bt(5, 1),   b:Bt(6, 1),   clip:'scooter',  ramp: lt => 1.0 + lt * 1.1 },
+  { id:'porte',   a:Bt(6, 1),   b:Bt(7),      clip:'porte',    ramp: lt => 2.0 + lt * 1.4 },
+  { id:'end',     a:Bt(7),      b:DUR }
+];
+// rapide -> ralenti -> rapide (speed ramp de pub) : position dans le clip
+function speedRamp(lt, slowAt, fast, slow) { return lt < slowAt ? lt * fast : slowAt * fast + (lt - slowAt) * slow; }
+const S = Object.fromEntries(SHOTS.map(s => [s.id, s]));
+const DROP = S.sauce.a;
+let MAN = {};   // manifest : { clip: { n, fps } }
+
+/* ---------- assets ---------- */
+const IMG = {}, SEQ = {}; let GRAIN = [];
+async function init() {
+  await Promise.all(['120px Anton', '900 80px Mont', '700 40px Mont', '120px Neon'].map(f => document.fonts.load(f)));
+  MAN = await (await fetch('out/seq4/manifest.json')).json();
+  IMG.snap = await loadImg('assets/snapcode.png');
+  IMG.top = await loadImg('assets/photos/v3_top.jpg');
+  const g = rng(7);
+  for (let k = 0; k < 6; k++) { const c = mk(540, 960), x = c.getContext('2d'), d = x.createImageData(540, 960);
+    for (let i = 0; i < d.data.length; i += 4) { const v = 128 + (g() + g() + g() - 1.5) * 90; d.data[i] = d.data[i+1] = d.data[i+2] = v; d.data[i+3] = 255; }
+    x.putImageData(d, 0, 0); GRAIN.push(c); }
+}
+async function clipFrame(clip, sec) {
+  const m = MAN[clip], i = Math.max(1, Math.min(m.n, 1 + Math.floor(sec * m.fps)));
+  const key = clip + ':' + i; if (SEQ[key]) return SEQ[key];
+  const img = await loadImg(`out/seq4/${clip}/${String(i).padStart(4, '0')}.jpg`); SEQ[key] = img;
+  const ks = Object.keys(SEQ); if (ks.length > 120) delete SEQ[ks[0]];
+  return img;
+}
+
+/* ---------- typo cinétique (lisible : arrive vite, reste, sort vite) ---------- */
+function title(ctx, t, str, o) {
+  const { x = W/2, y, size = 150, t0, t1 = 99, color = C.white, track = 4, glow = 0, from = 'scale' } = o;
+  if (t < t0 || t > t1) return;
+  const u = prog(t, t0, t0 + .22), out = prog(t, t1 - .12, t1);
+  ctx.save(); ctx.translate(x, y);
+  if (from === 'scale') { const s = lerp(1.8, 1, E.expoOut(u)); ctx.scale(s, s); }
+  else if (from === 'left') ctx.translate(lerp(-W, 0, E.expoOut(u)), 0);
+  else if (from === 'right') ctx.translate(lerp(W, 0, E.expoOut(u)), 0);
+  ctx.scale(1, 1 - out); ctx.globalAlpha = clamp(u * 4) * (1 - out);
+  ctx.font = `${size}px Anton`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.letterSpacing = track + 'px';
+  ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 8;
+  ctx.fillStyle = color; ctx.fillText(str, 0, 0);
+  if (glow) { ctx.shadowColor = color; ctx.shadowBlur = glow; ctx.shadowOffsetY = 0; ctx.fillText(str, 0, 0); }
+  ctx.restore();
+}
+function shade(ctx, y0, y1, k) { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.3, `rgba(0,0,0,${k})`); g.addColorStop(.7, `rgba(0,0,0,${k})`); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, y0, W, y1 - y0); }
+function vignette(ctx, k) { const g = ctx.createRadialGradient(W/2, H*.5, H*.25, W/2, H*.5, H*.8); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(4,1,6,${k})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+function grade(ctx, f) { ctx.filter = f; }
+
+/* ---------- kicks (zoom punch synchronisé avec la musique) ---------- */
+const KICKS = []; for (let bar = 2; bar < 9; bar++) for (const k of [0, 1.75, 2.5]) KICKS.push(Bt(bar, k));
+const punch = t => { let k = 0; for (const a of KICKS) if (t >= a && a < S.end.a + BAR) k = Math.max(k, Math.exp(-(t - a) * 12) * (t - a < 1 ? 1 : 0)); return k; };
+
+async function drawClip(ctx, sh, t, o = {}) {
+  const lt = t - sh.a, img = await clipFrame(sh.clip, sh.ramp(lt));
+  const z = (o.zoom || 1) * (1 + punch(t) * (o.punch ?? .05));
+  const iw = img.width, ih = img.height, sc = Math.max(W / iw, H / ih) * z;
+  ctx.save(); ctx.filter = o.filter || 'contrast(1.08) saturate(1.12)';
+  ctx.drawImage(img, W/2 - iw*sc/2 + (o.ox || 0), H/2 - ih*sc/2 + (o.oy || 0), iw*sc, ih*sc); ctx.restore();
+}
+
+async function drawShot(ctx, t) {
+  const sh = SHOTS.find(s => t >= s.a && t < s.b) || SHOTS[SHOTS.length - 1];
+  const lt = t - sh.a, u = prog(t, sh.a, sh.b);
+  switch (sh.id) {
+    case 'hook': {
+      await drawClip(ctx, sh, t, { zoom: lerp(1.05, 1.15, u), filter: 'contrast(1.1) saturate(.9) brightness(.85)' });
+      vignette(ctx, .7); shade(ctx, 500, 1150, .5);
+      const r = Bt(1, 2);   // « RIEN. » sur le temps 3 de la 2e mesure
+      title(ctx, t, 'À VALOGNES,', { y: 760, size: 140, t0: .15, t1: r, from: 'left' });
+      title(ctx, t, 'À PART LES PIZZAS…', { y: 900, size: 112, t0: .7, t1: r, from: 'right' });
+      if (t >= r) { ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 0, W, H); title(ctx, t, 'RIEN.', { y: 830, size: 330, t0: r, t1: S.hook.b - .02, color: C.pink, glow: 30 }); }
+      return { flash: 0 };
+    }
+    case 'sauce': {
+      await drawClip(ctx, sh, t, { zoom: lerp(1.25, 1.05, E.expoOut(prog(lt, 0, .5))), punch: .06 });
+      vignette(ctx, .5); shade(ctx, 180, 900, .45);
+      title(ctx, t, 'CROUSTY', { y: 370, size: 230, t0: sh.a + .02, t1: sh.b, track: 8 });
+      title(ctx, t, 'NIGHT', { y: 640, size: 230, t0: sh.a + BEAT, t1: sh.b, color: C.pink, glow: 26, track: 18 });
+      title(ctx, t, 'ARRIVE', { y: 820, size: 96, t0: sh.a + BEAT * 2, t1: sh.b, color: C.yellow, track: 22 });
+      return { flash: Math.exp(-lt * 9) * .7, shake: Math.exp(-lt * 5) * 18 };
+    }
+    case 'crunch': { await drawClip(ctx, sh, t, { zoom: lerp(1.15, 1.0, E.expoOut(prog(lt, 0, .4))), punch: .07 }); vignette(ctx, .5); return { flash: Math.exp(-lt * 12) * .4 }; }
+    case 'canette': {
+      await drawClip(ctx, sh, t, { zoom: lerp(1.0, 1.12, u) });
+      vignette(ctx, .45); shade(ctx, 150, 1000, .5);
+      title(ctx, t, '10€', { y: 560, size: 400, t0: sh.a + .05, t1: sh.b, color: C.yellow, glow: 20, track: 0 });
+      title(ctx, t, 'LA BOX + BOISSON', { y: 800, size: 104, t0: sh.a + BEAT, t1: sh.b, track: 6 });
+      return {};
+    }
+    case 'scooter': {
+      await drawClip(ctx, sh, t, { zoom: lerp(1.1, 1.0, u), punch: .04 });
+      vignette(ctx, .5); shade(ctx, 150, 900, .45);
+      title(ctx, t, 'LIVRÉ CHEZ TOI', { y: 470, size: 150, t0: sh.a + .05, t1: S.porte.b, from: 'left' });
+      return {};
+    }
+    case 'porte': {
+      await drawClip(ctx, sh, t, { zoom: lerp(1.0, 1.1, u) });
+      vignette(ctx, .5); shade(ctx, 150, 900, .45);
+      title(ctx, t, 'LIVRÉ CHEZ TOI', { y: 470, size: 150, t0: S.scooter.a + .05, t1: sh.b, from: 'left' });
+      title(ctx, t, 'CE SOIR', { y: 670, size: 210, t0: sh.a + .02, t1: sh.b, color: C.pink, glow: 26, track: 10 });
+      return {};
+    }
+    case 'end': return endCard(ctx, t, sh);
+  }
+  return {};
+}
+
+/* ---------- carte de fin (3 s) ---------- */
+const FLICK = [[.25, .31], [.42, .48], [.6, 99]].map(([a, b]) => [S.end.a + a, S.end.a + b]);
+const neonOn = t => FLICK.some(([a, b]) => t >= a && t < b);
+function endCard(ctx, t, sh) {
+  const lt = t - sh.a, z = lerp(1.25, 1.12, E.expoOut(prog(lt, 0, .8))) + lt * .01;
+  ctx.save(); ctx.filter = 'brightness(.5) saturate(.95)'; const iw = IMG.top.width * z * W / IMG.top.width, ih = IMG.top.height * iw / IMG.top.width;
+  ctx.translate(W/2, H/2); ctx.rotate(lt * .04); ctx.drawImage(IMG.top, -iw/2, -ih/2, iw, ih); ctx.restore();
+  shade(ctx, -300, 800, .85); shade(ctx, 1080, H + 500, .92);
+  const g = ctx.createRadialGradient(W/2, 430, 10, W/2, 430, 700); g.addColorStop(0, `rgba(255,45,149,${neonOn(t) ? .22 : .05})`); g.addColorStop(1, 'rgba(255,45,149,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  title(ctx, t, 'CROUSTY', { y: 360, size: 220, t0: sh.a, track: 8 });
+  if (lt > .2) neonWord(ctx, t, 'Night', W/2 + 60, 540, neonOn(t));
+  const b = 1290;
+  title(ctx, t, '10€ LA BOX + BOISSON', { y: b + 90, size: 96, t0: sh.a + .3, color: C.yellow, track: 3 });
+  title(ctx, t, '07 44 63 36 20', { y: b + 210, size: 104, t0: sh.a + .45, track: 4 });
+  const sc = E.out(prog(t, sh.a + .6, sh.a + .9));
+  if (sc > 0) { ctx.save(); ctx.globalAlpha = sc; ctx.translate(W/2, b + 360 + (1 - sc) * 30); const Z = 170;
+    ctx.drawImage(IMG.snap, -300, -Z/2, Z, Z); ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = '700 36px Mont'; ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillText('Commande sur Snap', -100, -30);
+    ctx.font = '900 56px Mont'; ctx.fillStyle = C.white; ctx.fillText('Croustynight50', -100, 28); ctx.restore(); }
+  title(ctx, t, 'VALOGNES · CHERBOURG-EN-COTENTIN', { y: b + 520, size: 46, t0: sh.a + .8, track: 2 });
+  title(ctx, t, 'TOUS LES SOIRS', { y: b + 590, size: 58, t0: sh.a + .95, color: C.pink, track: 14, glow: 16 });
+  return {};
+}
+function neonWord(ctx, t, s, x, y, on) {
+  ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = '210px Neon'; ctx.translate(x, y); ctx.rotate(-.06);
+  ctx.fillStyle = 'rgba(120,40,80,.45)'; ctx.fillText(s, 0, 0);
+  if (on) { ctx.globalAlpha = .93 + .07 * Math.sin(t * 120); ctx.shadowColor = C.pink; ctx.shadowBlur = 60; ctx.fillStyle = C.pink; ctx.fillText(s, 0, 0);
+    ctx.shadowBlur = 24; ctx.fillText(s, 0, 0); ctx.shadowBlur = 8; ctx.shadowColor = '#fff'; ctx.fillStyle = '#FFD6EA'; ctx.fillText(s, 0, 0); }
+  ctx.restore();
+}
+
+/* =====================================================================
+   COMPOSITION — filés entre plans (flou de mouvement), flash, grain
+   ===================================================================== */
+const view = document.getElementById('c'), V = view.getContext('2d');
+const frame = mk(), F = frame.getContext('2d'), acc = mk(), A = acc.getContext('2d');
+const WHIPS = [[S.crunch.a, 1], [S.canette.a, -1], [S.scooter.a, 1], [S.porte.a, -1], [S.end.a, 1]];
+function whip(t) { for (const [a, d] of WHIPS) { const x = t - a; if (x > -.12 && x < 0) return { x: -d * W * 1.1 * E.in(prog(x, -.12, 0)) }; if (x >= 0 && x < .12) return { x: d * W * 1.1 * (1 - E.out(prog(x, 0, .12))) }; } return null; }
+let SAMPLES_OVERRIDE = 0;
+async function renderAt(t) {
+  t = clamp(t, 0, DUR - 1e-4);
+  const w = whip(t), n = SAMPLES_OVERRIDE || (w ? 8 : 2), shutter = (w ? 1 : .5) / FPS;
+  let fx = {};
+  for (let i = 0; i < n; i++) {
+    const ts = clamp(t + ((i + .5) / n - .5) * shutter, 0, DUR - 1e-4), ww = whip(ts);
+    F.fillStyle = '#000'; F.fillRect(0, 0, W, H); F.save(); F.translate(ww ? ww.x : 0, 0);
+    fx = await drawShot(F, ts) || {}; F.restore();
+    A.globalAlpha = 1 / (i + 1); A.drawImage(frame, 0, 0);
+  }
+  A.globalAlpha = 1;
+  const sk = fx.shake || 0, r = rng(Math.floor(t * 60) + 9);
+  V.fillStyle = '#000'; V.fillRect(0, 0, W, H); V.drawImage(acc, (r() - .5) * sk, (r() - .5) * sk);
+  // aberration chromatique sur le drop et les filés
+  const ca = Math.max(t >= DROP ? Math.exp(-(t - DROP) * 6) : 0, w ? .8 : 0);
+  if (ca > .03) { const off = Math.round(14 * ca); V.save(); V.globalCompositeOperation = 'screen'; V.globalAlpha = .5 * ca;
+    V.filter = 'url(#r)'; V.drawImage(acc, off, 0); V.filter = 'url(#b)'; V.drawImage(acc, -off, 0); V.restore(); }
+  if (fx.flash > .01) { V.fillStyle = `rgba(255,240,248,${fx.flash})`; V.fillRect(0, 0, W, H); }
+  const fo = prog(t, 14.6, 15); if (fo > 0) { V.fillStyle = `rgba(0,0,0,${fo})`; V.fillRect(0, 0, W, H); }
+  V.save(); V.globalCompositeOperation = 'overlay'; V.globalAlpha = .07; V.drawImage(GRAIN[Math.floor(t * FPS) % GRAIN.length], 0, 0, W, H); V.restore();
+}
+
+/* =====================================================================
+   SON — trap 140 BPM half-time (fa# mineur), grosse 808, drop sur le produit
+   ===================================================================== */
+async function renderAudio() {
+  const SR = 48000, ctx = new OfflineAudioContext(2, SR * DUR, SR), Rn = rng(99);
+  const nb = ctx.createBuffer(1, SR * 3, SR); { const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Rn() * 2 - 1; }
+  const irL = SR * 2.2, ir = ctx.createBuffer(2, irL, SR); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < irL; i++) d[i] = (Rn() * 2 - 1) * Math.pow(1 - i / irL, 3.2); }
+  const verb = ctx.createConvolver(); verb.buffer = ir; const vg = ctx.createGain(); vg.gain.value = .25;
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4; comp.attack.value = .004; comp.release.value = .15;
+  const master = ctx.createGain(); master.gain.value = .85; verb.connect(vg).connect(comp); comp.connect(master).connect(ctx.destination);
+  const music = ctx.createGain(), mlp = ctx.createBiquadFilter(); mlp.type = 'lowpass'; music.connect(mlp).connect(comp); music.connect(verb);
+  mlp.frequency.setValueAtTime(800, 0); mlp.frequency.setValueAtTime(800, Bt(1)); mlp.frequency.exponentialRampToValueAtTime(6000, DROP - .3); mlp.frequency.setValueAtTime(20000, DROP);
+  music.gain.setValueAtTime(.75, 0); music.gain.setValueAtTime(.75, Bt(1, 2)); music.gain.linearRampToValueAtTime(.0001, Bt(1, 2) + .03); music.gain.setValueAtTime(.8, DROP);
+  const duck = (a, d, k) => { music.gain.setValueAtTime(.8, a - .03); music.gain.linearRampToValueAtTime(k, a + .02); music.gain.setValueAtTime(k, a + d); music.gain.linearRampToValueAtTime(.8, a + d + .25); };
+  duck(S.crunch.a, .6, .45); duck(S.canette.a + .63, .4, .6);
+  music.gain.setValueAtTime(.8, 14.2); music.gain.linearRampToValueAtTime(.0001, 15);
+  const sfx = ctx.createGain(); sfx.connect(comp); const ss = ctx.createGain(); ss.gain.value = .25; sfx.connect(ss).connect(verb);
+  const F1 = 1 / 60, mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const env = (g, t, a, p, d) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(p, t + a); g.gain.exponentialRampToValueAtTime(1e-4, t + a + d); };
+  const noise = (t, d) => { const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true; s.start(t, Rn() * 2); s.stop(t + d + .05); return s; };
+  const pan = v => { const p = ctx.createStereoPanner(); p.pan.value = v; return p; };
+  const shaper = k => { const ws = ctx.createWaveShaper(), cv = new Float32Array(1024); for (let i = 0; i < 1024; i++) cv[i] = Math.tanh((i / 512 - 1) * k); ws.curve = cv; return ws; };
+  const osc = (type, f, t, d) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; o.start(t); o.stop(t + d + .05); return o; };
+
+  function kick(t, l = .95) { const o = osc('sine', 160, t, .4); o.frequency.setValueAtTime(165, t); o.frequency.exponentialRampToValueAtTime(46, t + .08); const g = ctx.createGain(); env(g, t, .001, l, .3); o.connect(shaper(2)).connect(g).connect(music);
+    const c = noise(t, .01), hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2500; const cg = ctx.createGain(); env(cg, t, .0005, .22 * l, .012); c.connect(hp).connect(cg).connect(music); }
+  function b808(t, m, d, glideTo) { const o = osc('sine', mtof(m), t, d); if (glideTo != null) { o.frequency.setValueAtTime(mtof(m), t + d * .6); o.frequency.exponentialRampToValueAtTime(mtof(glideTo), t + d * .85); }
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.7, t + .005); g.gain.setValueAtTime(.62, t + d * .85); g.gain.exponentialRampToValueAtTime(1e-4, t + d); o.connect(shaper(2.6)).connect(g).connect(music); }
+  function clap(t, l = .55) { for (let i = 0; i < 3; i++) { const tt = t + i * .01, s = noise(tt, .2), bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1600; bp.Q.value = .9; const g = ctx.createGain(); env(g, tt, .001, l * (i === 2 ? 1 : .6), i === 2 ? .16 : .02); s.connect(bp).connect(g).connect(music); } }
+  function hat(t, l = .07, p = .2) { const s = noise(t, .05), hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 8500; const g = ctx.createGain(); env(g, t, .0005, l, .025); s.connect(hp).connect(g).connect(pan(p)).connect(music); }
+  function bell(t, m, l = .07, d = .9) { const c = osc('sine', mtof(m), t, d), md = osc('sine', mtof(m) * 3.5, t, d), mg = ctx.createGain(); mg.gain.setValueAtTime(mtof(m) * 1.6, t); mg.gain.exponentialRampToValueAtTime(1, t + d); md.connect(mg).connect(c.frequency);
+    const g = ctx.createGain(); env(g, t, .002, l, d); c.connect(g).connect(pan(-.2)).connect(music); }
+  function pad(t, notes, d, l = .022) { for (const m of notes) for (const det of [-9, 9]) { const o = osc('sawtooth', mtof(m), t, d + .4); o.detune.value = det; const f = ctx.createBiquadFilter(); f.frequency.value = 1000;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(l, t + .2); g.gain.setValueAtTime(l, t + d - .05); g.gain.linearRampToValueAtTime(0, t + d + .3); o.connect(f).connect(g).connect(pan(det > 0 ? .45 : -.45)).connect(music); } }
+
+  // fa# mineur : F#m – D – A – E
+  const CH = [[66, 69, 73], [62, 66, 69], [61, 64, 69], [59, 64, 68]], ROOT = [30, 38, 33, 40];
+  const MEL = [[0, 78], [.5, 81], [1, 80], [1.5, 78], [2.5, 76], [3, 78], [3.5, 73]];
+  for (let bar = 0; bar < 9; bar++) {
+    const t0 = Bt(bar), ci = bar % 4, intro = bar < 2, outro = t0 >= S.end.a + BAR;
+    if (t0 >= 14.6) break;
+    pad(t0, CH[ci], BAR, intro ? .018 : .022);
+    for (const [bt, m] of MEL) bell(t0 + bt * BEAT, m + (ci === 1 ? -2 : 0), intro ? .05 : .065, .8);
+    if (intro) { if (bar === 1) { for (let r = 0; r < 12; r++) hat(t0 + r * BEAT / 4 * (2 / 3) * 1.5 / 1.5, .02 + r * .004, 0); } continue; }
+    if (outro) { b808(t0, ROOT[ci], BAR * .9); kick(t0, .8); continue; }
+    kick(t0); kick(t0 + BEAT * 1.75, .65); kick(t0 + BEAT * 2.5, .8);
+    b808(t0, ROOT[ci], BEAT * 1.7); b808(t0 + BEAT * 2.5, ROOT[ci], BEAT * 1.45, ROOT[(ci + 1) % 4]);
+    clap(t0 + BEAT * 2);
+    for (let h = 0; h < 16; h++) { const ht = t0 + h * BEAT / 4;
+      if ((h === 14 || h === 6) && bar % 2) { for (let r = 0; r < 3; r++) hat(ht + r * BEAT / 12, .04 + r * .01, -.15); }
+      else if (h % 2 === 0 || h === 11) hat(ht, h % 4 === 0 ? .075 : .05, h % 4 ? -.2 : .2); }
+  }
+
+  function crunch(t, l = 1, n = 50, sp = .28) { for (let i = 0; i < n; i++) { const tt = t + F1 + Math.pow(Rn(), 1.6) * sp, d = .004 + Rn() * .018;
+      const s = noise(tt, d + .02), f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1200 + Rn() * 5500; f.Q.value = 1.5 + Rn() * 3;
+      const g = ctx.createGain(); env(g, tt, .0008, l * (.35 + Rn() * .65) * (1 - (tt - t) / (sp * 1.6)), d); s.connect(f).connect(g).connect(pan((Rn() - .5) * .7)).connect(sfx); } }
+  function boom(t, l = 1, f0 = 55, d = 1.3) { const o = osc('sine', f0 * 2, t + F1, d + .2); o.frequency.setValueAtTime(f0 * 2, t + F1); o.frequency.exponentialRampToValueAtTime(f0 * .5, t + F1 + d * .8);
+    const g = ctx.createGain(); env(g, t + F1, .003, l, d); o.connect(shaper(1.4)).connect(g).connect(sfx); const vb = ctx.createGain(); vb.gain.value = .6; g.connect(vb).connect(verb); }
+  function whoosh(t0, t1, l = .35, f0 = 300, f1 = 5000, p0 = -.7, p1 = .7) { const s = noise(t0, t1 - t0 + .3), f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.1;
+    f.frequency.setValueAtTime(f0, t0); f.frequency.exponentialRampToValueAtTime(f1, t1); const g = ctx.createGain(); g.gain.setValueAtTime(1e-4, t0); g.gain.exponentialRampToValueAtTime(l, t1 - .02); g.gain.exponentialRampToValueAtTime(1e-4, t1 + .2);
+    const p = ctx.createStereoPanner(); p.pan.setValueAtTime(p0, t0); p.pan.linearRampToValueAtTime(p1, t1 + .15); s.connect(f).connect(g).connect(p).connect(sfx); }
+  function rainAmb(t0, t1, l = .08) { const s = noise(t0, t1 - t0), bp = ctx.createBiquadFilter(); bp.type = 'highpass'; bp.frequency.value = 2200; const g = ctx.createGain();
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(l, t0 + .2); g.gain.setValueAtTime(l, t1 - .2); g.gain.linearRampToValueAtTime(0, t1); s.connect(bp).connect(g).connect(sfx); }
+  function pour(t0, d) { const s = noise(t0, d), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(500, t0); lp.frequency.linearRampToValueAtTime(900, t0 + d); lp.Q.value = 6;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(.3, t0 + .1); g.gain.setValueAtTime(.25, t0 + d - .2); g.gain.linearRampToValueAtTime(0, t0 + d); s.connect(lp).connect(g).connect(sfx); }
+  function canOpen(t) { const c = noise(t + F1, .01), bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2500; bp.Q.value = 2; const cg = ctx.createGain(); env(cg, t + F1, .0005, .6, .015); c.connect(bp).connect(cg).connect(sfx);
+    const s = noise(t + .03, .5), hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.setValueAtTime(6000, t + .03); hp.frequency.exponentialRampToValueAtTime(2500, t + .45); const g = ctx.createGain(); env(g, t + .03, .01, .3, .4); s.connect(hp).connect(g).connect(sfx); }
+  function scooter(t0, t1) { const o = osc('sawtooth', 80, t0, t1 - t0); o.frequency.setValueAtTime(80, t0); o.frequency.exponentialRampToValueAtTime(170, t0 + (t1 - t0) * .6); o.frequency.exponentialRampToValueAtTime(100, t1);
+    const lp = ctx.createBiquadFilter(); lp.frequency.value = 1400; const g = ctx.createGain(); g.gain.setValueAtTime(1e-4, t0); g.gain.exponentialRampToValueAtTime(.16, t0 + (t1 - t0) * .55); g.gain.exponentialRampToValueAtTime(1e-4, t1);
+    const p = ctx.createStereoPanner(); p.pan.setValueAtTime(-.8, t0); p.pan.linearRampToValueAtTime(.8, t1); o.connect(lp).connect(g).connect(p).connect(sfx); }
+  function knock(t) { for (const dt of [0, .16]) { const s = noise(t + dt, .1), lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380; lp.Q.value = 4; const g = ctx.createGain(); env(g, t + dt, .001, .9, .08); s.connect(lp).connect(g).connect(sfx); } }
+  function logoSting(t) { [[73, 0], [78, .12], [81, .24], [85, .36]].forEach(([m, d]) => { const o = osc('triangle', mtof(m), t + d, 1.2), o2 = osc('sine', mtof(m + 12), t + d, 1.2); const g = ctx.createGain(); env(g, t + d, .003, .12, 1.1); o.connect(g); o2.connect(g); g.connect(pan((d - .18) * 2.5)).connect(sfx); }); }
+  function riser(t0, t1) { whoosh(t0, t1, .45, 150, 8000, 0, 0); const o = osc('sawtooth', 200, t0, t1 - t0); o.frequency.exponentialRampToValueAtTime(1600, t1); const f = ctx.createBiquadFilter(); f.frequency.value = 2500; const g = ctx.createGain(); g.gain.setValueAtTime(1e-4, t0); g.gain.exponentialRampToValueAtTime(.05, t1 - .02); g.gain.linearRampToValueAtTime(0, t1); o.connect(f).connect(g).connect(sfx); }
+
+  rainAmb(0, DROP, .1);
+  whoosh(.1, .2 + .15, .2); whoosh(.65, .78, .2, 300, 5000, .7, -.7);
+  boom(Bt(1, 2), .55, 40, 1.2); riser(Bt(1, 2) + .1, DROP - .02);
+  boom(DROP, 1.1, 52, 1.5); pour(DROP + .05, 1.8); crunch(DROP + .02, .5, 20, .15);
+  for (const [a, d] of WHIPS) whoosh(a - .14, a + .02, .38, 400, 6500, -d * .8, d * .8);
+  crunch(S.crunch.a + .02, 1.25, 70, .35);
+  canOpen(S.canette.a + .63); boom(S.canette.a + .05, .5, 70, .6);
+  scooter(S.scooter.a - .1, S.porte.a + .3); rainAmb(S.scooter.a, S.end.a, .07);
+  knock(S.porte.a + .15);
+  boom(S.end.a, .8, 55, 1.4); logoSting(S.end.a + .25);
+  return await ctx.startRendering();
+}
+function wavBase64(buf) {
+  const n = buf.length, ch = buf.numberOfChannels, sr = buf.sampleRate, bytes = 44 + n * ch * 2, ab = new ArrayBuffer(bytes), v = new DataView(ab);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, 'RIFF'); v.setUint32(4, bytes - 8, true); ws(8, 'WAVE'); ws(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * ch * 2, true); v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, n * ch * 2, true);
+  const d = [...Array(ch).keys()].map(c => buf.getChannelData(c)); let o = 44;
+  for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { const s = Math.max(-1, Math.min(1, d[c][i])); v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7FFF, true); o += 2; }
+  let bin = ''; const u8 = new Uint8Array(ab); for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+window.renderAt = renderAt; window.renderAudio = renderAudio; window.wavBase64 = wavBase64; window.setSamples = n => SAMPLES_OVERRIDE = n;
+window.ready = init().then(async () => {
+  const q = new URLSearchParams(location.search); await renderAt(q.has('t') ? +q.get('t') : 0);
+  const scrub = document.getElementById('scrub'), tt = document.getElementById('tt');
+  scrub.oninput = async () => { await renderAt(+scrub.value); tt.textContent = (+scrub.value).toFixed(2); };
+  document.getElementById('play').onclick = async () => {
+    const buf = await renderAudio(), ac = new AudioContext(), src = ac.createBufferSource(); src.buffer = buf; src.connect(ac.destination);
+    const t0 = ac.currentTime + .05; src.start(t0); SAMPLES_OVERRIDE = 1;
+    const loop = async () => { const t = ac.currentTime - t0; if (t > DUR) { SAMPLES_OVERRIDE = 0; return; } await renderAt(Math.max(0, t)); scrub.value = t; tt.textContent = t.toFixed(2); requestAnimationFrame(loop); };
+    loop();
+  };
+  return true;
+});
+</script>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="r"><feColorMatrix type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/></filter>
+  <filter id="b"><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"/></filter>
+</svg>
+</body>
+</html>
